@@ -3,11 +3,21 @@ import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { PNG } from 'pngjs'
 import { decode, encode, height, ruler, geometry } from './src/ruler.js'
 
-const layouts = [180,360].map(geometry)
+import { gothic } from './gothic.js'
+
+const jobs = {}
+const layouts = []
+for (const dpi of [180,360]) {
+  const layout=geometry(dpi)
+  layouts.push({...layout,job:encode(ruler(layout),layout)})
+  const job=encode(gothic(layout),layout)
+  jobs[dpi]=Buffer.from(job).toString('base64')
+  layouts.push({...layout,png:'gothic-'+dpi+'.png',job})
+}
 function rasterPng(layout) {
   const {width} = layout
   const image = new PNG({width,height})
-  decode(encode(ruler(layout),layout),layout).forEach((bit,i) => {
+  decode(layout.job,layout).forEach((bit,i) => {
     image.data.fill(bit ? 0 : 255,4*i,4*i+3)
     image.data[4*i+3]=255
   })
@@ -16,6 +26,7 @@ function rasterPng(layout) {
 
 export default defineConfig({
   base:'./',
+  define:{__GOTHIC_JOBS__:JSON.stringify(jobs)},
   plugins:[svelte(), {
     name:'ruler-raster',
     configureServer(server) {

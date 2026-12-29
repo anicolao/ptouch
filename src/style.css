@@ -6,9 +6,11 @@ header .wrap,.brand,.controls,.buttons,.entry,.input,[role=status] {display:flex
 header .wrap,.controls {justify-content:space-between}
 header .wrap {height:76px}
 .brand {font-size:19px;font-weight:720;letter-spacing:-.8px}
-.model,.kicker,.dimension {font:500 12px 'IBM Plex Mono',monospace;letter-spacing:1.2px}
+.model,.dimension {font:500 12px 'IBM Plex Mono',monospace;letter-spacing:1.2px}
 .model {color:#56605d}
-.kicker {margin-top:54px;color:#b33613}
+.experiments {display:inline-flex;gap:4px;margin-top:34px;border:1px solid #cfd5ce;border-radius:12px;padding:3px}
+.experiments button {background:transparent;color:#44544c;padding:8px 15px}
+.experiments button[aria-pressed=true] {color:white;background:#202724}
 h1 {font-size:clamp(38px,6vw,58px);letter-spacing:-.065em;line-height:1.1;margin:10px 0}
 p {color:#58625e;margin:0 0 10px}
 article {margin:28px 0 34px;border-radius:18px;overflow:hidden;background:white;box-shadow:0 2px 5px #20271a08;border:1px solid #dadfd9}
@@ -41,7 +43,7 @@ input {width:100%;min-width:0;border:0;outline:none}
 .input:focus-within {outline:2px solid #c93a12}
 @media(max-width:750px){
   header .wrap {height:62px}.model {font-size:10px}.brand{font-size:16px;gap:6px}
-  .kicker {margin-top:30px}.stage {padding:28px 3% 32px}
+  .experiments {margin-top:20px}.stage {padding:28px 3% 32px}
   .specs {grid-template-columns:1fr 1fr;gap:14px 0;padding:16px 0}
   .specs div {padding:0 10%}.specs div:nth-child(2){border:0}
   .controls {flex-direction:column;align-items:stretch;padding:18px;gap:16px}

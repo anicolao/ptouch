@@ -1,5 +1,11 @@
 # P-touch lab
 
+## Gothic text comparison
+
+Choose **Gothic text** and print **Quill & Ink** once at each horizontal DPI on the same 24 mm laminated tape. Reconnect between prints. Each label identifies its resolution. Check the large Q and ampersand for smooth curves, then check whether the tiny joins, pointed ends and white spaces survive at 16 pt. The **Compare** view shows the same 16 pt crop decoded from each job. Use the tape at normal reading distance to judge the default.
+
+Both samples use UnifrakturMaguntia at 40 and 16 pt. At build time the app renders the same outlines on a 1440 dpi grid and marks a dot black when at least half its area is covered. The printer gets only black or white dots. The 360 dpi setting can refine horizontal edges while vertical resolution stays at 180 dpi. The small resolution identifier is the only change to the artwork.
+
 ## 10 cm ruler
 
 Open the Pages preview in desktop Chrome with a paired PT-D610BT and 24 mm laminated tape. Click **Connect printer** and **Print ruler** once. Keep the page open while the printer receives data. Measure the centres of the 0 and 10 ticks with an independent ruler. Save the observed length to compare it with 100 mm. The preview scales with the screen.
@@ -11,7 +17,7 @@ Choose **Horizontal DPI** before printing. The second number is always 180 dpi a
 | 360 × 180 (default) | 1560 × 128 | 1417 dots (99.977 mm) | 0.071 mm |
 | 180 × 180 | 780 × 128 | 709 dots (100.048 mm) | 0.141 mm |
 
-The first physical 360 dpi ruler appeared to scale. One-dot lines had visible but uneven gaps, two-dot lines looked nearly even, and three-dot lines looked even. No precise measurement was recorded. The 25 rows of each digital patch have uniform strokes and gaps. Use **Patches** for enlarged crops or **1:1 dots** for one display pixel per raster dot. **Save PNG** exports a lossless image at the selected resolution decoded from the print payload. At 360 dpi printed dots are twice as tall as they are wide, so the raw square-pixel image looks stretched horizontally. **Fit** shows the tape proportions but can introduce aliasing.
+The 180 dpi ruler looked better overall, with visibly uneven half-millimetre spacing and even-looking millimetre ticks. The first physical 360 dpi ruler appeared to scale. One-dot lines had visible but uneven gaps, two-dot lines looked nearly even, and three-dot lines looked even. No precise measurement was recorded. The 25 rows of each digital patch have uniform strokes and gaps. Use **Patches** for enlarged crops or **1:1 dots** for one display pixel per raster dot. **Save PNG** exports a lossless image at the selected resolution decoded from the print payload. At 360 dpi printed dots are twice as tall as they are wide, so the raw square-pixel image looks stretched horizontally. **Fit** shows the tape proportions but can introduce aliasing.
 
 High-resolution mode is experimental. The media and advanced mode bytes follow the [related E560BT implementation](https://github.com/vowstar/ptouch-rs/blob/main/crates/ptouch-core/src/protocol.rs). Standard mode uses the framing of the successful ABC test label. In high-resolution mode a physical span near 200 mm would indicate that the printer ignored the request. An idle reply alone cannot confirm delivery or scale.
 

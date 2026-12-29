@@ -1,6 +1,6 @@
 import { openDB } from 'idb'
 
-export const initial = Object.freeze({view:'fit', dpi:360, readings:{}, phase:'loading', message:'Opening local history…', value:'', measured:null})
+export const initial = Object.freeze({sample:'ruler', view:'fit', dpi:360, readings:{}, phase:'loading', message:'Opening local history…', value:'', measured:null})
 
 export function project(state, {type, data}) {
   const update = (phase,message) => ({...state,phase,message})
@@ -12,10 +12,11 @@ export function project(state, {type, data}) {
     case 'disconnect': return update('busy','Disconnecting…')
     case 'disconnected': return update('offline','Printer disconnected')
     case 'print': return update('busy','Checking tape…')
-    case 'sending': return update('busy','Sending one ruler…')
+    case 'sending': return update('busy','Sending one label…')
     case 'sent': return update('busy','Sent · Waiting for printer…')
-    case 'idle': return update('offline','Printer idle · Check the printed ruler')
+    case 'idle': return update('offline','Printer idle · Check the printed label')
     case 'failed': return update('offline',data)
+    case 'sample': return {...state,sample:data,view:'fit'}
     case 'view': return {...state,view:data}
     case 'download': return state
     case 'dpi': {

@@ -1,11 +1,23 @@
 <script>
-  import { height } from './ruler.js'
+  import { height, geometry, decode } from './ruler.js'
   import { devicePixelRatio } from 'svelte/reactivity/window'
 
-  let { view, record, busy, pixels, layout } = $props()
-  let {width,origin,dots,dpi,png} = $derived(layout)
+  let { view, record, busy, pixels, layout, gothic, gothicJobs } = $props()
+  let {width,origin,dots,dpi} = $derived(layout)
   const ratio = $derived(devicePixelRatio.current || 1)
-  const modes = [['fit','Fit'],['dots','1:1 dots'],['patches','Patches']]
+  const modes = $derived([['fit','Fit'],['dots','1:1 dots'],gothic ? ['compare','Compare'] : ['patches','Patches']])
+  const png = $derived(gothic ? 'gothic-'+dpi+'.png' : layout.png)
+
+  function detail(canvas,resolution) {
+    const spec = geometry(resolution)
+    const data = decode(gothicJobs[resolution],spec)
+    const ctx = canvas.getContext('2d')
+    const factor = resolution/180
+    for(let y=0;y<canvas.height;y++) for(let x=0;x<canvas.width;x++) {
+      ctx.fillStyle=data[(y+16)*spec.width+546*factor+x] ? '#000' : '#fff'
+      ctx.fillRect(x,y,1,1)
+    }
+  }
   // Integer magnification in physical screen pixels. At 360 x 180 dpi,
   // one printed dot is twice as tall as it is wide.
   function sample(canvas,n) {
@@ -26,16 +38,26 @@
       <button aria-pressed={view===id} disabled={busy} onclick={()=>record('view',id)}>{title}</button>
     {/each}
   </div>
-  <a href={'./'+png} download={'ruler-'+dpi+'dpi.png'} onclick={()=>record?.('download')}>Save PNG</a>
+  <a href={'./'+png} download={(gothic?'gothic-':'ruler-')+dpi+'dpi.png'} onclick={()=>record?.('download')}>Save PNG</a>
 </div>
 {#if view==='dots'}
   <div class="raw">
     <div class="scroll" role="region" aria-label="Full raster">
-      <div class="bounds" style:width={width/ratio+'px'} style:height={height/ratio+'px'}>
-        <img src={'./'+png} alt="Decoded ruler raster" {width} {height} style:transform={'scale('+1/ratio+')'} />
+      <div class="bounds" style:width={width/ratio+'px'} style:height={Math.ceil(height/ratio)+'px'}>
+        <img src={'./'+png} alt={gothic?'Decoded Gothic raster':'Decoded ruler raster'} {width} {height} style:transform={'scale('+1/ratio+')'} />
       </div>
     </div>
     <small>{width===1560?"1,560":"780"} × 128 dots · One screen pixel per dot. {#if dpi===360}Square pixels make the ruler look twice as wide as the print.{/if}</small>
+  </div>
+{:else if view==='compare'}
+  <div class="compare">
+    {#each [180,360] as resolution}
+      <div>
+        <b>{resolution} × 180 dpi</b>
+        <canvas {@attach canvas => detail(canvas,resolution)} width={100*resolution/180} height="46" aria-label={'Quill at '+resolution+' dpi'}></canvas>
+      </div>
+    {/each}
+    <small>16 pt detail from both print jobs. Horizontal DPI selects which label to print.</small>
   </div>
 {:else if view==='patches'}
   <div class="patches">
@@ -61,7 +83,11 @@
   button {padding:7px 12px;background:transparent;color:#44544c;font-size:13px;border-radius:7px}
   button[aria-pressed=true] {background:white;color:#192520;box-shadow:0 1px 4px #1a282320}
   a {color:#a93817;font-weight:630;font-size:13px;text-underline-offset:3px}
-  .raw,.patches {background:#e1e7e3;padding:24px 3%}
+  .compare {display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+  .compare>div {background:white;padding:12px 0 20px;text-align:center;border-radius:10px;width:min(100%,460px)}
+  .compare canvas {width:min(100%,400px);height:auto;aspect-ratio:100/46}
+  .compare small {width:100%}
+  .raw,.patches,.compare {background:#e1e7e3;padding:24px 3%}
   .scroll {overflow:auto;background:white;margin-bottom:14px}
   .bounds {margin:auto;overflow:hidden}
   img {transform-origin:top left}
