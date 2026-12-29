@@ -30,18 +30,24 @@ export function project(state, {type, data}) {
 }
 
 // Only projections run on replay. Transport handles live outside the log.
-export async function historyStore(render) {
-  const db = await openDB('ptouch-ruler:'+location.pathname,1,{
+export async function historyStore(render, {name='ptouch-ruler',reduce=project,seed=initial,immediate=false}={}) {
+  const db = await openDB(name+':'+location.pathname,1,{
     upgrade(db) { db.createObjectStore('events',{autoIncrement:true}) }
   })
-  let state = (await db.getAll('events')).reduce(project,initial)
+  let state = (await db.getAll('events')).reduce(reduce,seed)
   let queue = Promise.resolve()
   return function record(type,data=null) {
     const event = Object.freeze({type,data,time:Date.now()})
-    queue = queue.then(async () => {
-      await db.add('events', event)
-      state = project(state,event)
+    // IndexedDB serializes read/write transactions on the same store.
+    // Start this write immediately, even when the user is typing quickly.
+    const saved = db.add('events', event)
+    const apply = () => {
+      state = reduce(state,event)
       render(state)
+    }
+    if(immediate) apply()
+    queue = Promise.all([queue,saved]).then(() => {
+      if(!immediate) apply()
     })
     return queue
   }

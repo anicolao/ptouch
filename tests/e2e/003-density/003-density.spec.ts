@@ -10,7 +10,7 @@ test.use({viewport:{width:1200,height:820},deviceScaleFactor:1.5})
 test('Check HiDPI raster display', async ({page},info)=>{
   const helper = new TestStepHelper(page,info)
   helper.setMetadata('Fractional display scaling','Prevent uneven strokes from layout rounding at 150% scale.')
-  await page.goto('/')
+  await page.goto('/?calibration')
   await page.getByRole('button',{name:'1:1 dots'}).click()
   const image = page.getByAltText('Decoded ruler raster')
   await expect(image).toBeVisible()
