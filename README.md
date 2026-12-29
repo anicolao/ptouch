@@ -11,6 +11,12 @@ Open the static app in desktop Chrome with a paired Brother PT-D610BT and 24 mm 
 
 New designs default to 360 dpi along the tape and 180 dpi across it, based on the physical blackletter comparison. The raw PNG has twice as many columns per millimetre as rows in this mode. The preview corrects the aspect ratio. Text outlines are sampled at 1440 dpi and thresholded at half coverage. QR modules use exact whole dots. The PNG and screen preview both come from decoding the job sent to the printer.
 
+### Typeface gallery
+
+Choose **Browse fonts** to compare the first 24 characters of your first nonblank line across all 16 typefaces. Each sample uses the outlines that generate the label. The gallery checks the whole label for unsupported characters. The main preview shows the actual printed dot pattern, frame and spacing.
+
+The original Regular and Bold (Inter), Mono (IBM Plex Mono) and Gothic (UnifrakturMaguntia) choices are joined by Nunito, Oswald, Barlow Condensed, Bebas Neue, Space Mono, Merriweather, Lora Italic, Roboto Slab, Stardos Stencil, Caveat, Pacifico and Bungee. Fontsource supplies local Latin subsets. The static build includes their license notices in `font-licenses.txt`. See the [gallery scenario](tests/e2e/008-fonts/README.md).
+
 ### Local history
 
 The editor replays design changes, undo and redo from an append-only IndexedDB log. A reload restores the draft and starts disconnected. **New label** starts a fresh design and retains earlier events, including previous text and QR contents. The undo window is 100 edits. Each deployment path has separate storage. Use a single editor tab per path. Clearing site data removes local history.

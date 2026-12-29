@@ -5,16 +5,18 @@ const defaults = Object.freeze({
   frame:'Bubble', inverse:false, qr:false, content:'', side:'right', dpi:360
 })
 export const seed = {
-  design:defaults, past:[], future:[], zoom:false, phase:'loading', message:'Opening local history…'
+  browsing:false, design:defaults, past:[], future:[], zoom:false, phase:'loading', message:'Opening local history…'
 }
 
 export function reduce(state,event) {
   const {design,past,future}=state
   switch(event.type) {
+    case 'opened': return {...project(state,event),browsing:false}
+    case 'browse': return {...state,browsing:event.data}
     case 'edit':
     case 'new': {
       const next=event.type==='new' ? {...defaults,text:'',frame:'None'} : {...design,...event.data}
-      return {...state,design:next,past:[...past.slice(-99),design],future:[]}
+      return {...state,browsing:false,design:next,past:[...past.slice(-99),design],future:[]}
     }
     case 'undo': return past.length ? {...state,design:past.at(-1),past:past.slice(0,-1),future:[...future,design]} : state
     case 'redo': return future.length ? {...state,design:future.at(-1),future:future.slice(0,-1),past:[...past,design]} : state

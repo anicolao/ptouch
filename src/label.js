@@ -1,19 +1,6 @@
-import opentype from 'opentype.js'
-import regular from '@fontsource/inter/files/inter-latin-400-normal.woff?url'
-import bold from '@fontsource/inter/files/inter-latin-700-normal.woff?url'
-import mono from 'pt-mono/files/ibm-plex-mono-latin-500-normal.woff?url'
-import gothic from '@fontsource/unifrakturmaguntia/files/unifrakturmaguntia-latin-400-normal.woff?url'
+import {missingGlyph} from './fonts.js'
 import {height,geometry,encode,decode} from './ruler.js'
 import {qrMatrix} from './qr.js'
-
-export async function loadFonts() {
-  const urls={Regular:regular,Bold:bold,Mono:mono,Gothic:gothic}
-  return Object.fromEntries(await Promise.all(Object.entries(urls).map(async ([name,url])=>{
-    const response=await fetch(url)
-    if(!response.ok) throw Error('Could not load typeface')
-    return [name,opentype.parse(await response.arrayBuffer())]
-  })))
-}
 
 const maxUnits=1275
 const margins=48
@@ -28,18 +15,22 @@ function textBlock(design,font) {
   if(text.length>1000) throw Error('Shorten the label before previewing it.')
   const lines=text.split('\n')
   if(lines.length>4) throw Error('Use up to four lines of text.')
-  for(const char of lines.join('')) {
-    if(!font.charToGlyphIndex(char)) throw Error('This font cannot print “'+char+'”. Try another font or character.')
-  }
-  const rows=lines.map((line,i)=>{
-    const path=font.getPath(line,0,i*115,100)
+  if(!font) throw Error('Typeface unavailable. Choose another font or reload.')
+  const missing=missingGlyph(font,text)
+  if(missing) throw Error('This font cannot print “'+missing+'”. Try another font or character.')
+  const rows=lines.map(line=>{
+    const path=font.getPath(line,0,0,100)
     const box=path.getBoundingBox()
-    return {path,box,width:box.x2-box.x1}
+    const width=box.x2-box.x1
+    return {path,box,width,top:width?box.y1:-75,bottom:width?box.y2:0}
   })
+  // Tall accents and deep script descenders can exceed the usual baseline
+  // spacing. Preserve at least 0.1 em of clearance between adjacent lines.
+  const leading=Math.max(115,...rows.slice(1).map((row,i)=>rows[i].bottom-row.top+10))
   const max=Math.max(...rows.map(r=>r.width))
   if(!max) throw Error('Enter visible text.')
-  const top=Math.min(...rows.map((r,i)=>r.width?r.box.y1:i*115-75))
-  const bottom=Math.max(...rows.map((r,i)=>r.width?r.box.y2:i*115))
+  const top=Math.min(...rows.map((r,i)=>r.top+i*leading))
+  const bottom=Math.max(...rows.map((r,i)=>r.bottom+i*leading))
   const framed=design.frame!=='None' || design.inverse
   const available=framed?90:118
   const padding=design.frame==='Bubble'?38:framed?20:4
@@ -69,12 +60,12 @@ function textBlock(design,font) {
       else ctx.stroke()
     }
     ctx.fillStyle=design.inverse?'white':'black'
-    for(const {path,box,width:lineWidth} of rows) {
+    for(const [i,{path,box,width:lineWidth}] of rows.entries()) {
       if(!lineWidth) continue
       const spare=width-2*padding-lineWidth*scale
       const indent={left:0,center:spare/2,right:spare}[design.align]
       ctx.save()
-      ctx.translate(x+padding+indent-box.x1*scale,64-(top+bottom)*scale/2)
+      ctx.translate(x+padding+indent-box.x1*scale,64+(i*leading-(top+bottom)/2)*scale)
       ctx.scale(scale,scale)
       ctx.fill(new Path2D(path.toPathData(4)))
       ctx.restore()

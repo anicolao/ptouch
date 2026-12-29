@@ -2,7 +2,9 @@
   import {onMount} from 'svelte'
   import {Printer, Bluetooth, Undo2, Redo2, Type, QrCode, Download, Contrast, Plus,
     TextAlignStart,TextAlignCenter,TextAlignEnd, Ruler, ZoomIn, ZoomOut, ChevronDown, TriangleAlert} from '@lucide/svelte'
-  import {loadFonts,compose} from './label.js'
+  import FontGallery from './FontGallery.svelte'
+  import {loadFonts,names} from './fonts.js'
+  import {compose} from './label.js'
   import {historyStore} from './events.js'
   import {seed,reduce} from './design.js'
   import {connect,print,disconnect} from './printer.js'
@@ -67,7 +69,7 @@
     <span class="select">
       <select aria-label={title} disabled={key==='size' && !result.sizes?.length} value={key==='size' ? result.selected ?? 'Auto' : d[key]} onchange={e=>edit(key,e.currentTarget.value)}>
         {#each values as value}
-          <option value={value}>{value}{key==='size' && value!=='Auto'?' pt':''}</option>
+          <option value={value} disabled={key==='font' && fonts && !fonts[value]}>{value}{key==='size' && value!=='Auto'?' pt':''}</option>
         {/each}
       </select>
       <ChevronDown size={16}/>
@@ -93,11 +95,14 @@
   <div class="workspace">
     <fieldset disabled={busy}>
       <div class="card inputs">
-        <h2><Type/>Text</h2>
+        <div class="bar">
+          <h2><Type/>Text</h2>
+          <button class="browse" aria-haspopup="dialog" onclick={()=>act('browse',true)}>Browse fonts</button>
+        </div>
         <textarea aria-label="Label text" rows="4" value={d.text} placeholder="Type your label…" oninput={e=>edit('text',e.currentTarget.value)}></textarea>
         <small>Press Enter for a new line · Up to 4 lines</small>
         <div class="row">
-          {@render dropdown('font','Typeface',['Regular','Bold','Mono','Gothic'])}
+          {@render dropdown('font','Typeface',names)}
           {@render dropdown('size','Size',['Auto',...(result.sizes??[]).map(String)])}
         </div>
         {#if result.selected && result.selected!==d.size}
@@ -196,3 +201,7 @@
     </div>
   </div>
 </main>
+
+{#if state.browsing}
+  <FontGallery {fonts} design={d} close={()=>act('browse',false)} choose={font=>edit('font',font)}/>
+{/if}
