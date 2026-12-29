@@ -30,7 +30,9 @@
 {#if view==='dots'}
   <div class="raw">
     <div class="scroll" role="region" aria-label="Full raster">
-      <img src="./ruler.png" alt="Decoded ruler raster" style:width={width/ratio+'px'} style:height={height/ratio+'px'} />
+      <div class="bounds" style:width={width/ratio+'px'} style:height={height/ratio+'px'}>
+        <img src="./ruler.png" alt="Decoded ruler raster" {width} {height} style:transform={'scale('+1/ratio+')'} />
+      </div>
     </div>
     <small>1,560 × 128 dots · One screen pixel per dot. Square pixels make the ruler look twice as wide as the print.</small>
   </div>
@@ -58,6 +60,8 @@
   a {color:#a93817;font-weight:630;font-size:13px;text-underline-offset:3px}
   .raw,.patches {background:#e1e7e3;padding:24px 3%}
   .scroll {overflow:auto;background:white;margin-bottom:14px}
+  .bounds {margin:auto;overflow:hidden}
+  img {transform-origin:top left}
   img,canvas {display:block;image-rendering:pixelated;margin:auto}
   .patches {display:grid;gap:16px;grid-template-columns:repeat(3,1fr)}
   .patches>div {background:white;border-radius:10px;text-align:center;padding:12px 0 20px}
