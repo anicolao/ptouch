@@ -29,3 +29,19 @@ test('reload cannot replay a print or restore a stale port',()=>{
   const state=history.reduce((s,type)=>project(s,{type}),initial)
   assert.equal(state.phase,'offline')
 })
+
+test('all 25 rows of each encoded patch have exact and uniform stroke and gap widths',async()=>{
+  const {decode}=await import('../src/ruler.js')
+  const pixels=decode(encode(ruler()))
+  assert.deepEqual(pixels,ruler())
+  for (let y=94;y<119;y++) {
+    const row=pixels.slice(y*width,(y+1)*width).join('')
+    const groups=[...row.matchAll(/1(?:0{1,3}1|1)*/g)].filter(m=>m[0].length>1)
+    assert.deepEqual(groups.map(m=>m.index),[312,666,1021])
+    for (const [i,group] of groups.entries()) {
+      const runs=group[0].match(/1+|0+/g)
+      assert.equal(runs.length,2*[114,57,38][i]-1)
+      assert.ok(runs.every(run=>run.length===i+1))
+    }
+  }
+})

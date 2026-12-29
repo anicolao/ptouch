@@ -64,3 +64,20 @@ export function encode(pixels) {
   job[offset]=26
   return job
 }
+
+// Read the column-oriented print stream back into square, row-major samples.
+// This intentionally uses the final payload, including its bit and byte order.
+export function decode(job) {
+  if (job.length !== 131 + 19*width || job.at(-1) !== 26 ||
+      new DataView(job.buffer,job.byteOffset).getUint32(113,true) !== width)
+    throw Error('Invalid ruler job')
+  const pixels = new Uint8Array(width * height)
+  for (let x=0; x<width; x++) {
+    const start = 130 + 19*x
+    if (job[start] !== 71 || job[start+1] !== 16 || job[start+2] !== 0)
+      throw Error('Invalid raster column ' + x)
+    for (let y=0; y<height; y++)
+      pixels[y*width+x] = (job[start+3+Math.floor(y/8)] >> (7-y%8)) & 1
+  }
+  return pixels
+}

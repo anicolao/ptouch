@@ -1,6 +1,6 @@
 import { openDB } from 'idb'
 
-export const initial = Object.freeze({phase:'loading', message:'Opening local history…', value:'', measured:null})
+export const initial = Object.freeze({view:'fit', phase:'loading', message:'Opening local history…', value:'', measured:null})
 
 export function project(state, {type, data}) {
   const update = (phase,message) => ({...state,phase,message})
@@ -16,6 +16,8 @@ export function project(state, {type, data}) {
     case 'sent': return update('busy','Sent · Waiting for printer…')
     case 'idle': return update('offline','Printer idle · Check the printed ruler')
     case 'failed': return update('offline',data)
+    case 'view': return {...state,view:data}
+    case 'download': return state
     case 'input': return {...state,value:data}
     case 'measure': return {...state,measured:data}
     default: throw Error('Unknown event: '+type)

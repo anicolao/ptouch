@@ -1,11 +1,13 @@
 <script>
   import { onMount } from 'svelte'
-  import { height, width, ruler, encode, span } from './ruler.js'
+  import Inspection from './Inspection.svelte'
+  import { height, width, ruler, encode, decode, span } from './ruler.js'
   import { initial, project, historyStore } from './events.js'
   import { connect, disconnect, print } from './printer.js'
   import './style.css'
 
-  const pixels = ruler()
+  const job = encode(ruler())
+  const pixels = decode(job)
   // Display contiguous runs as vector shapes so thin ticks survive downscaling.
   const path = []
   for (let x=0; x<width; x++) {
@@ -19,7 +21,7 @@
   let state = $state.raw(initial)
   let ready = $derived(state.phase === 'ready')
   let busy = $derived(['loading','busy','unavailable'].includes(state.phase))
-  let record, locked = false
+  let record = $state(), locked = false
 
   function unavailable() {
     state = project(state, {type:'unavailable'})
@@ -40,7 +42,7 @@
         await connect()
         await record('connected')
       } else {
-        if (type === 'print') await print(encode(pixels),record)
+        if (type === 'print') await print(job,record)
         await disconnect()
         await record(type === 'print' ? 'idle' : 'disconnected')
       }
@@ -63,10 +65,13 @@
   <h1>10 cm ruler</h1>
   <p>Check the feed distance and the finest lines your printer can resolve.</p>
   <article>
+    <Inspection view={state.view} {record} {busy} {pixels}/>
+    {#if state.view === 'fit'}
     <div class="stage">
       <div class="dimension"><span>100 mm</span></div>
       <div class="tape"><svg class="ruler" role="img" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-label="Ruler from 0 to 10 centimetres with half-millimetre ticks and three resolution patterns"><path d={path.join('')} fill="#14191d"/></svg></div>
     </div>
+    {/if}
     <div class="specs">
       <div><small>Tape</small><b>24 mm TZe</b></div>
       <div><small>Resolution request</small><b>180 × 360 dpi</b></div>
@@ -84,7 +89,7 @@
   <section>
     <div>
       <h2>Check the print</h2>
-      <p>Measure between the centres of the 0 and 10 ticks. Ignore the tape ends. The preview scales to your screen.</p>
+      <p>Measure between the centres of the 0 and 10 ticks. Ignore the tape ends. Use Patches to inspect the fine lines without scaling artifacts.</p>
       <p>The three patches alternate ink and gaps of 1, 2 and 3 dots. A span near 200 mm means the printer used standard resolution.</p>
     </div>
     <form onsubmit={e => { e.preventDefault(); record('measure',Number(state.value)).catch(unavailable) }}>
