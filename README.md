@@ -1,5 +1,22 @@
 # P-touch lab
 
+## Label maker
+
+Open the static app in desktop Chrome with a paired Brother PT-D610BT and 24 mm laminated tape. Edit the sample or choose **New label**. The **Calibration** link opens the ruler and blackletter experiments.
+
+- Type up to four lines. Choose regular, bold, monospaced or Gothic lettering, automatic or fixed point size, alignment, a box or bubble, and inverse printing. One style applies to the text block. Fonts use the bundled Latin subsets.
+- Add a QR code on either side or clear the text for a standalone code. The 62 UTF-8 byte limit keeps at least three head dots per module and a four-module quiet zone. The QR stays black on white when the text is inverted.
+- Check the preview, use **Detail** to inspect the dots, or download the raw PNG. The editor grows the raster with the content from approximately 30 to 180 mm. The dimension excludes additional printer feed. The preview shows 24 mm tape around the printable area. The PNG contains only the 128 printable rows.
+- Choose **Connect**, then **Print label** for one copy. The app checks the cartridge again before sending, then disconnects. Check the tape before retrying any interrupted transfer.
+
+New designs default to 360 dpi along the tape and 180 dpi across it, based on the physical blackletter comparison. The raw PNG has twice as many columns per millimetre as rows in this mode. The preview corrects the aspect ratio. Text outlines are sampled at 1440 dpi and thresholded at half coverage. QR modules use exact whole dots. The PNG and screen preview both come from decoding the job sent to the printer.
+
+### Local history
+
+The editor replays design changes, undo and redo from an append-only IndexedDB log. A reload restores the draft and starts disconnected. **New label** starts a fresh design and retains earlier events, including previous text and QR contents. The undo window is 100 edits. Each deployment path has separate storage. Use a single editor tab per path. Clearing site data removes local history.
+
+See the [simulated print](tests/e2e/005-editor/README.md) and [mobile editor](tests/e2e/006-mobile/README.md) scenarios.
+
 ## Gothic text comparison
 
 Choose **Gothic text** and print **Quill & Ink** once at each horizontal DPI on the same 24 mm laminated tape. Reconnect between prints. Each label identifies its resolution. Check the large Q and ampersand for smooth curves, then check whether the tiny joins, pointed ends and white spaces survive at 16 pt. The **Compare** view shows the same 16 pt crop decoded from each job. Use the tape at normal reading distance to judge the default.

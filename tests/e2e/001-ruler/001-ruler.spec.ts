@@ -18,7 +18,7 @@ test('Calibrate a ruler',async ({page},info)=>{
     }
     Object.defineProperty(navigator,'serial',{value:{getPorts:async()=>[fake]}})
   })
-  await page.goto('/')
+  await page.goto('/?calibration')
   const print=page.getByRole('button',{name:'Print ruler'})
   await helper.step('preview',{description:'Review the 10 cm test pattern',verifications:[
     {spec:'Printer is offline',check:async()=>expect(page.getByRole('status').first()).toHaveText('Printer disconnected')},

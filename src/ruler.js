@@ -75,7 +75,7 @@ export function encode(pixels,{width,dpi,headerSize}) {
 export function decode(job,{width,headerSize}) {
   if (job.length !== headerSize + 1 + 19*width || job.at(-1) !== 26 ||
       new DataView(job.buffer,job.byteOffset).getUint32(113,true) !== width)
-    throw Error('Invalid ruler job')
+    throw Error('Invalid print job')
   const pixels = new Uint8Array(width * height)
   for (let x=0; x<width; x++) {
     const start = headerSize + 19*x

@@ -68,7 +68,7 @@
 <svelte:head><title>{gothic ? 'Gothic text' : '10 cm ruler'} · P-touch</title></svelte:head>
 <header><div class="wrap">
   <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#e34922"/><path d="M6 10h18v10H6z" fill="white"/><path stroke="#e34922" stroke-width="2" d="M10 10v6m5-6v4m5-4v6"/></svg>P-touch lab</div>
-  <span class="model">BROTHER PT-D610BT</span>
+  <a class="model" href="./">Label maker</a>
 </div></header>
 <main class="wrap">
   <div class="experiments" role="group" aria-label="Test label">

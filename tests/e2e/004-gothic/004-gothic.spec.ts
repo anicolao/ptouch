@@ -5,7 +5,7 @@ test.use({viewport:{width:1200,height:1000}})
 test('Compare Gothic lettering',async ({page},info)=>{
   const helper=new TestStepHelper(page,info)
   helper.setMetadata('Blackletter comparison','Inspect two sizes of the same lettering at both horizontal resolutions.')
-  await page.goto('/')
+  await page.goto('/?calibration')
   await page.getByRole('button',{name:'Gothic text'}).click()
   const dpi=page.getByLabel('Horizontal DPI')
   const image=page.getByRole('img')

@@ -10,7 +10,7 @@ test.use({viewport:{width:1200,height:970},deviceScaleFactor:1})
 test('Inspect the printer raster',async ({page}, info)=>{
   const helper=new TestStepHelper(page,info)
   helper.setMetadata('Inspect the raster','Compare the encoded patches and verify every downloaded dot.')
-  await page.goto('/')
+  await page.goto('/?calibration')
   await page.getByRole('button',{name:'Patches'}).click()
   await helper.step('patterns',{description:'Inspect the three stroke widths',verifications:[
     {spec:'The three enlarged crops are present',check:async()=>expect(page.locator('canvas')).toHaveCount(3)},
