@@ -65,7 +65,7 @@
 {#snippet dropdown(key,title,values)}
   <label>{title}
     <span class="select">
-      <select aria-label={title} value={d[key]} onchange={e=>edit(key,e.currentTarget.value)}>
+      <select aria-label={title} disabled={key==='size' && !result.sizes?.length} value={key==='size' ? result.selected ?? 'Auto' : d[key]} onchange={e=>edit(key,e.currentTarget.value)}>
         {#each values as value}
           <option value={value}>{value}{key==='size' && value!=='Auto'?' pt':''}</option>
         {/each}
@@ -98,8 +98,13 @@
         <small>Press Enter for a new line · Up to 4 lines</small>
         <div class="row">
           {@render dropdown('font','Typeface',['Regular','Bold','Mono','Gothic'])}
-          {@render dropdown('size','Size',['Auto','10','12','16','20','24','28','32','36','40','48'])}
+          {@render dropdown('size','Size',['Auto',...(result.sizes??[]).map(String)])}
         </div>
+        {#if result.selected && result.selected!==d.size}
+          <small>Using {result.points} pt to fit. Your {d.size} pt setting will return when it fits.</small>
+        {:else if result.points && Number(result.points)<6}
+          <small>Below 6 pt. Split long lines to enlarge the text.</small>
+        {/if}
         <div class="row">
           <div>Alignment
             <div class="segments">

@@ -35,8 +35,10 @@ test('Edit and recover a mobile draft',async ({page},info)=>{
     await page.getByLabel('Typeface').selectOption(name)
     await expect(page.getByRole('img')).toBeVisible()
   }
-  await page.getByLabel('Size',{exact:true}).selectOption('48')
-  await expect(page.getByRole('alert')).toContainText('too tall')
+  const size=page.getByLabel('Size',{exact:true})
+  await expect(size.locator('option[value="48"]')).toHaveCount(0)
+  await size.selectOption('8')
+  await expect(page.getByRole('img')).toBeVisible()
   await text.fill('')
   await page.getByRole('switch').click()
   await page.getByLabel('Link or text').fill('Café')

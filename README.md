@@ -4,7 +4,7 @@
 
 Open the static app in desktop Chrome with a paired Brother PT-D610BT and 24 mm laminated tape. Edit the sample or choose **New label**. The **Calibration** link opens the ruler and blackletter experiments.
 
-- Type up to four lines. Choose regular, bold, monospaced or Gothic lettering, automatic or fixed point size, alignment, a box or bubble, and inverse printing. One style applies to the text block. Fonts use the bundled Latin subsets.
+- Type up to four lines. Choose regular, bold, monospaced or Gothic lettering, automatic or fixed point size, alignment, a box or bubble, and inverse printing. The size menu lists only sizes that fit the current lettering, frame and QR layout. If edits make your chosen size too large, the editor reduces it and restores your choice when it fits again. One style applies to the text block. Fonts use the bundled Latin subsets.
 - Add a QR code on either side or clear the text for a standalone code. The 62 UTF-8 byte limit keeps at least three head dots per module and a four-module quiet zone. The QR stays black on white when the text is inverted.
 - Check the preview, use **Detail** to inspect the dots, or download the raw PNG. The editor grows the raster with the content from approximately 30 to 180 mm. The dimension excludes additional printer feed. The preview shows 24 mm tape around the printable area. The PNG contains only the 128 printable rows.
 - Choose **Connect**, then **Print label** for one copy. The app checks the cartridge again before sending, then disconnects. Check the tape before retrying any interrupted transfer.
