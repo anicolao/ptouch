@@ -19,6 +19,7 @@ export async function loadFonts() {
 function textBlock(design,font) {
   const text=design.text.normalize('NFC')
   if(!text.trim()) return null
+  if(text.length>1000) throw Error('Shorten the label before previewing it.')
   const lines=text.split('\n')
   if(lines.length>4) throw Error('Use up to four lines of text.')
   for(const char of lines.join('')) {
@@ -35,8 +36,10 @@ function textBlock(design,font) {
   const bottom=Math.max(...rows.map((r,i)=>r.width?r.box.y2:i*115))
   const framed=design.frame!=='None' || design.inverse
   const available=framed?90:118
-  const scale=design.size==='Auto' ? Math.min(available/(bottom-top),600/max,1.2) : Number(design.size)/40
-  if(scale<0.22) throw Error('Split long lines or shorten the text to keep it legible.')
+  // Aim for about 85 mm of lettering, then grow the tape before shrinking
+  // below 8 pt. Four lines in a frame can use the available height.
+  const auto=Math.min(available/(bottom-top),Math.max(600/max,0.2),1.2)
+  const scale=design.size==='Auto' ? auto : Number(design.size)/40
   if((bottom-top)*scale>available+0.01) throw Error('Text is too tall. Choose Auto or a smaller size.')
   const padding=design.frame==='Bubble'?38:framed?20:4
   const width=Math.ceil(max*scale)+padding*2

@@ -29,6 +29,12 @@ test('Edit and recover a mobile draft',async ({page},info)=>{
   await expect(page.getByRole('alert')).toContainText('cannot print')
   await text.fill('A\nB\nC\nD')
   await expect(page.getByRole('img')).toBeVisible()
+  await page.getByText('Bubble',{exact:true}).click()
+  await page.getByText('Inverse',{exact:true}).click()
+  for(const name of ['Regular','Mono','Gothic','Bold']){
+    await page.getByLabel('Typeface').selectOption(name)
+    await expect(page.getByRole('img')).toBeVisible()
+  }
   await page.getByLabel('Size',{exact:true}).selectOption('48')
   await expect(page.getByRole('alert')).toContainText('too tall')
   await text.fill('')
