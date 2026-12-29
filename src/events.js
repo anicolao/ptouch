@@ -1,0 +1,41 @@
+import { openDB } from 'idb'
+
+export const initial = Object.freeze({phase:'loading', message:'Opening local history…', value:'', measured:null})
+
+export function project(state, {type, data}) {
+  const update = (phase,message) => ({...state,phase,message})
+  switch(type) {
+    case 'unavailable': return update('unavailable','Local history unavailable. Enable site storage and reload.')
+    case 'opened': return update('offline','Printer disconnected')
+    case 'connect': return update('busy','Connecting over Bluetooth…')
+    case 'connected': return update('ready','Ready · 24 mm laminated tape')
+    case 'disconnect': return update('busy','Disconnecting…')
+    case 'disconnected': return update('offline','Printer disconnected')
+    case 'print': return update('busy','Checking tape…')
+    case 'sending': return update('busy','Sending one ruler…')
+    case 'sent': return update('busy','Sent · Waiting for printer…')
+    case 'idle': return update('offline','Printer idle · Check the printed ruler')
+    case 'failed': return update('offline',data)
+    case 'input': return {...state,value:data}
+    case 'measure': return {...state,measured:data}
+    default: throw Error('Unknown event: '+type)
+  }
+}
+
+// Only projections run on replay. Transport handles live outside the log.
+export async function historyStore(render) {
+  const db = await openDB('ptouch-ruler:'+location.pathname,1,{
+    upgrade(db) { db.createObjectStore('events',{autoIncrement:true}) }
+  })
+  let state = (await db.getAll('events')).reduce(project,initial)
+  let queue = Promise.resolve()
+  return function record(type,data=null) {
+    const event = Object.freeze({type,data,time:Date.now()})
+    queue = queue.then(async () => {
+      await db.add('events', event)
+      state = project(state,event)
+      render(state)
+    })
+    return queue
+  }
+}

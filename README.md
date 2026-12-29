@@ -1,3 +1,21 @@
+# P-touch lab
+
+## 10 cm ruler
+
+Open the Pages preview in desktop Chrome with a paired PT-D610BT and 24 mm laminated tape. Click **Connect printer** and **Print ruler** once. Keep the page open while the printer receives data. Measure the centres of the 0 and 10 ticks with an independent ruler. Save the observed length to compare it with 100 mm. The preview scales with the screen.
+
+The raster requests [Brother's maximum resolution](https://www.brother.ca/en/p/PTD610BT) of 180 dpi across the tape and 360 dpi along it. Each half-millimetre tick is rounded independently. The endpoints are 1,417 feed dots apart (99.977 mm nominal). There is 5 mm padding on either side plus printer feed. The patches use alternating 1-, 2- and 3-dot strokes and gaps.
+
+High-resolution mode is experimental. The media and advanced mode bytes follow the [related E560BT implementation](https://github.com/vowstar/ptouch-rs/blob/main/crates/ptouch-core/src/protocol.rs). The earlier standard-resolution test verified basic raster framing. A physical span near 200 mm would indicate that the printer ignored the request. An idle reply alone cannot confirm delivery or scale.
+
+### Development
+
+Use Node 24 and npm. Run `npm ci`, then `npm run dev`. The Svelte SPA builds to static files in `dist/` with `npm run build`. It talks directly to Web Serial without a native service. The browser stores an append-only IndexedDB log per deployment path. Reload replays the projection, then records a new offline session. Only live actions can write to the printer. Measurements and history stay on this device.
+
+Run `npm test`, `npm run build`, `npx playwright install chromium --only-shell`, and `npm run test:e2e`. The [scenario](tests/e2e/001-ruler/README.md) uses a simulated serial port, strict screenshot comparisons, and generated verification docs. Review intentional updates with `npm run test:e2e:update-snapshots` on macOS. Same-repository PRs stage under `pr<number>/` on gh-pages. Publish Pages runs from main and publishes the staged site. Merging deploys the app at the root.
+
+## Earlier hardware experiments
+
 # PT-D610BT on nix-darwin
 
 Connect one powered PT-D610BT by USB. From this directory, run the status check first.

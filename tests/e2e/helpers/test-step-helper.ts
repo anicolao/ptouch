@@ -1,0 +1,73 @@
+import { type Page, type TestInfo, expect } from '@playwright/test';
+import * as fs from 'fs';
+import * as path from 'path';
+
+export interface Verification {
+    spec: string;
+    check: () => Promise<void>;
+}
+
+export interface StepOptions {
+    description: string;
+    verifications: Verification[];
+
+}
+
+interface DocStep {
+    title: string;
+    image: string;
+    specs: string[];
+}
+
+export class TestStepHelper {
+    private metadata = '';
+    private stepCount = 0;
+    private steps: DocStep[] = [];
+
+    constructor(private page: Page, private testInfo: TestInfo) { }
+
+    setMetadata(title: string, description: string) {
+        this.metadata = title + "\n\n" + description;
+    }
+
+    async step(id: string, options: StepOptions) {
+        // 1. Run Verification
+        for (const v of options.verifications) {
+            await v.check();
+        }
+
+        // 2. Generate Name
+        const paddedIndex = String(this.stepCount++).padStart(3, '0');
+        const filename = `${paddedIndex}-${id.replace(/_/g, '-')}.png`;
+
+        await this.page.evaluate(() => document.fonts.ready.then(() => true));
+        // 4. Capture & Verify (Zero-Pixel Tolerance)
+        // This will check against the baseline in 'screenshots/{filename}'.
+        // If the file doesn't exist, it will fail (unless --update-snapshots is used).
+        await expect(this.page).toHaveScreenshot(filename.replace(/\.png$/, ''));
+
+        // 4. Record for Docs
+        this.steps.push({
+            title: options.description,
+            image: `./screenshots/${filename}`,
+            specs: options.verifications.map(v => v.spec)
+        });
+    }
+
+    generateDocs() {
+        const docPath = path.join(path.dirname(this.testInfo.file), 'README.md');
+        let content = `# Test: ${this.metadata || this.testInfo.title}\n\n`;
+
+        for (const step of this.steps) {
+            content += `## ${step.title}\n\n`;
+            content += `![${step.title}](${step.image})\n\n`;
+            content += `**Verifications:**\n`;
+            for (const spec of step.specs) {
+                content += `- [x] ${spec}\n`;
+            }
+            content += `\n---\n\n`;
+        }
+
+        fs.writeFileSync(docPath, content);
+    }
+}
