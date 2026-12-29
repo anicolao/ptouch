@@ -5,7 +5,7 @@ const defaults = Object.freeze({
   frame:'Bubble', inverse:false, qr:false, content:'', side:'right', dpi:360
 })
 export const seed = {
-  browsing:false, design:defaults, past:[], future:[], zoom:false, phase:'loading', message:'Opening local history…'
+  transport:'bluetooth', browsing:false, design:defaults, past:[], future:[], zoom:false, phase:'loading', message:'Opening local history…'
 }
 
 export function reduce(state,event) {

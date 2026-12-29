@@ -2,14 +2,22 @@
 
 ## Label maker
 
-Open the static app in desktop Chrome with a paired Brother PT-D610BT and 24 mm laminated tape. Edit the sample or choose **New label**. The **Calibration** link opens the ruler and blackletter experiments.
+Open the static app in desktop Chrome with a Brother PT-D610BT and 24 mm laminated tape. Edit the sample or choose **New label**. The **Calibration** link opens the ruler and blackletter experiments.
 
 - Type up to four lines. Choose regular, bold, monospaced or Gothic lettering, automatic or fixed point size, alignment, a box or bubble, and inverse printing. The size menu lists only sizes that fit the current lettering, frame and QR layout. If edits make your chosen size too large, the editor reduces it and restores your choice when it fits again. One style applies to the text block. Fonts use the bundled Latin subsets.
 - Add a QR code on either side or clear the text for a standalone code. The 62 UTF-8 byte limit keeps at least three head dots per module and a four-module quiet zone. The QR stays black on white when the text is inverted.
 - Check the preview, use **Detail** to inspect the dots, or download the raw PNG. The editor grows the raster with the content from approximately 30 to 180 mm. The dimension excludes additional printer feed. The preview shows 24 mm tape around the printable area. The PNG contains only the 128 printable rows.
-- Choose **Connect**, then **Print label** for one copy. The app checks the cartridge again before sending, then disconnects. Check the tape before retrying any interrupted transfer.
+- Choose **Bluetooth** (paired printer) or **USB** (data cable), then **Connect** and **Print label** for one copy. The app checks the cartridge again before sending, then disconnects. Check the tape before retrying any interrupted transfer.
 
 New designs default to 360 dpi along the tape and 180 dpi across it, based on the physical blackletter comparison. The raw PNG has twice as many columns per millimetre as rows in this mode. The preview corrects the aspect ratio. Text outlines are sampled at 1440 dpi and thresholded at half coverage. QR modules use exact whole dots. The PNG and screen preview both come from decoding the job sent to the printer.
+
+### WebUSB
+
+On HTTPS or localhost, choose **USB** in the editor or calibration page. Click **Connect** and choose the PT-D610BT in [Chrome’s WebUSB picker](https://developer.chrome.com/docs/capabilities/usb). Connecting only requests status. A single previously authorized matching device can reconnect on the next click. Disconnect before switching transports. If the interface is busy, close other printer tabs and apps.
+
+The D610BT uses the same final raster over USB and Bluetooth. USB uses the printer interface’s bulk endpoints and checks every transfer length. Both paths require the D610BT status signature and 24 mm laminated media on connect and immediately before printing. The [WebUSB scenario](tests/e2e/009-usb/README.md) simulates selection, unplugging, a single print and reload.
+
+**Calibration → Check QL-700** is a separate read-only status test. Turn off Editor Lite on the QL-700. This uses the same USB transport with a different [USB product ID](https://www.manualslib.com/manual/4381951/Brother-Ql-700.html?page=90) and [status signature](https://brother.manymanuals.com/printers/ql-700/user-manual-22724/13). The QL-700 needs a separate roll layout and raster encoder before printing can be enabled.
 
 ### Typeface gallery
 

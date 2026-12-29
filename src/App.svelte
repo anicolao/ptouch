@@ -3,7 +3,8 @@
   import Inspection from './Inspection.svelte'
   import { height, geometry, ruler, encode, decode } from './ruler.js'
   import { initial, project, historyStore } from './events.js'
-  import { connect, disconnect, print } from './printer.js'
+  import Connection from './Connection.svelte'
+  import { connect, disconnect, print, probeQL } from './printer.js'
   import './style.css'
 
   const gothicJobs = Object.fromEntries(Object.entries(__GOTHIC_JOBS__).map(([dpi,data]) =>
@@ -47,8 +48,12 @@
     locked = true
     try {
       await record(type)
-      if (type === 'connect') {
-        await connect()
+      if (type === 'probe') {
+        await record('probed',await probeQL())
+      } else if (type === 'connect') {
+        await connect(state.transport,()=>{
+          if (ready && !locked) action('disconnect')
+        })
         await record('connected')
       } else {
         if (type === 'print') await print(job,record)
@@ -58,7 +63,7 @@
     } catch (error) {
       await disconnect()
       const warning = type === 'print' ? 'Check output before retrying. ' : ''
-      await record('failed', warning+error.message).catch(unavailable)
+      await record(type==='probe'?'probeFailed':'failed', warning+error.message).catch(unavailable)
     } finally {
       locked = false
     }
@@ -110,7 +115,10 @@
       {/if}
     </div>
     <div class="controls">
-      <div role="status"><i class={{ready}}></i>{state.message}</div>
+      <div>
+        <Connection {state} disabled={busy||ready} select={id=>record('transport',id).catch(unavailable)}/>
+        <div role="status" style="margin-top:8px"><i class={{ready}}></i>{state.message}</div>
+      </div>
       <div class="buttons">
         <button disabled={busy} onclick={() => action(ready ? 'disconnect' : 'connect')}>{ready ? 'Disconnect' : 'Connect printer'}</button>
         <button class="print" disabled={!ready} onclick={() => action('print')}>Print {gothic ? 'text' : 'ruler'}</button>
@@ -148,4 +156,12 @@
     </form>
   </section>
   {/if}
+  <section>
+    <div>
+      <h2>QL-700 USB check</h2>
+      <p>Turn off Editor Lite and connect the QL-700 by USB. This reads the roll status and disconnects without printing.</p>
+      {#if state.probe}<p aria-live="polite">{state.probe}</p>{/if}
+    </div>
+    <div><button disabled={busy||ready} onclick={()=>action('probe')}>Check QL-700</button></div>
+  </section>
 </main>
