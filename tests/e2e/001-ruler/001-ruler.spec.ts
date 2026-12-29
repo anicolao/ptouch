@@ -34,12 +34,17 @@ test('Calibrate a ruler',async ({page},info)=>{
   await page.getByText('Save',{exact:true}).click()
   await expect(page.locator('output')).toContainText('99.8')
   await page.reload()
+  // The calibration route loads asynchronously, so anchor the screenshot
+  // to the saved measurement regardless of the browser's scroll restoration.
+  await expect(page.locator('output')).toBeVisible()
+  await page.evaluate(()=>document.fonts.ready.then(()=>window.scrollTo(0,document.body.scrollHeight)))
   await helper.step('replay',{description:'Reload and replay measurements',verifications:[
     {spec:'Measurement retained',check:async()=>expect(page.locator('output')).toHaveText('Saved 99.8 mm · -0.2 mm vs 100')},
     {spec:'No previous connection is replayed',check:async()=>expect(print).toBeDisabled()}
   ]})
   const dpi=page.getByLabel('Horizontal DPI')
   await dpi.selectOption('180')
+  await page.evaluate(()=>window.scrollTo(0,0))
   await helper.step('standard',{description:'Compare the standard resolution ruler',verifications:[
     {spec:'780 feed columns',check:async()=>expect(page.getByRole('img')).toHaveAttribute('viewBox','0 0 780 128')},
     {spec:'Correct nominal length',check:async()=>expect(page.getByText('100.048 mm')).toBeVisible()},
