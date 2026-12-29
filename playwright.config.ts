@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
     testDir: './tests/e2e',
@@ -24,7 +24,6 @@ export default defineConfig({
                 '--disable-gpu', // Use software rendering for consistency
                 '--use-gl=swiftshader',
                 '--disable-smooth-scrolling',
-                '--disable-partial-raster',
                 '--disable-partial-raster',
             ],
         },
