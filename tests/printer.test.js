@@ -1,9 +1,9 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {connect,disconnect,print} from '../src/printer.js'
-import {encode,ruler} from '../src/ruler.js'
+import {encode,ruler,geometry} from '../src/ruler.js'
 
-test('browser-only cold open, tape preflight and a single paced transfer', async t => {
+for(const dpi of [180,360]) test('browser-only cold open, tape preflight and a single paced transfer at '+dpi, async t => {
   const writes = [], events = []
   const reply = new Uint8Array(32)
   reply.set([128,32,66,48,124])
@@ -31,7 +31,8 @@ test('browser-only cold open, tape preflight and a single paced transfer', async
   const original = setTimeout
   mock(globalThis,'setTimeout',(fn,ms)=>original(fn,0))
   await connect()
-  const data=encode(ruler())
+  const layout=geometry(dpi)
+  const data=encode(ruler(layout),layout)
   const record=async type=>events.push(type)
   reply[10]=12
   await assert.rejects(print(data,record),/24 mm/)

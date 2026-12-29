@@ -22,3 +22,13 @@ Compare the encoded patches and verify every downloaded dot.
 
 ---
 
+## Inspect square dots at 180 dpi
+
+![Inspect square dots at 180 dpi](./screenshots/002-square.png)
+
+**Verifications:**
+- [x] One dot matches two high-resolution dots
+- [x] 48 by 25 samples at four times magnification
+
+---
+

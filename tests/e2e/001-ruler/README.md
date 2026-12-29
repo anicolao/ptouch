@@ -33,3 +33,15 @@ Check the raster and save a measurement without a physical printer.
 
 ---
 
+## Compare the standard resolution ruler
+
+![Compare the standard resolution ruler](./screenshots/003-standard.png)
+
+**Verifications:**
+- [x] 780 feed columns
+- [x] Correct nominal length
+- [x] Separate measurement
+- [x] Standard raster download
+
+---
+

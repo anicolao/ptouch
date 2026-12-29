@@ -4,11 +4,16 @@
 
 Open the Pages preview in desktop Chrome with a paired PT-D610BT and 24 mm laminated tape. Click **Connect printer** and **Print ruler** once. Keep the page open while the printer receives data. Measure the centres of the 0 and 10 ticks with an independent ruler. Save the observed length to compare it with 100 mm. The preview scales with the screen.
 
-The raster requests [Brother's maximum resolution](https://www.brother.ca/en/p/PTD610BT) of 180 dpi across the tape and 360 dpi along it. Each half-millimetre tick is rounded independently. The endpoints are 1,417 feed dots apart (99.977 mm nominal). There is 5 mm padding on either side plus printer feed. The patches use alternating 1-, 2- and 3-dot strokes and gaps.
+Choose **Horizontal DPI** before printing. The second number is always 180 dpi across the tape. Each half-millimetre tick is rounded independently. The 1-, 2- and 3-dot patches use equal strokes and gaps. Compare the first patch at 180 dpi with the second at 360 dpi for the same nominal line and gap width. Measurements are stored separately per setting.
 
-The first physical ruler appeared to scale. One-dot lines had visible but uneven gaps, two-dot lines looked nearly even, and three-dot lines looked even. No precise measurement was recorded. The 25 rows of each digital patch have uniform strokes and gaps. Use **Patches** for enlarged crops or **1:1 dots** for one display pixel per raster dot. **Save PNG** exports a lossless 1560 × 128 image decoded from the print payload. Printed dots are twice as tall as they are wide, so the raw square-pixel image looks stretched horizontally. **Fit** shows the tape proportions but can introduce aliasing.
+| Horizontal × vertical | Raster | 0–10 cm span | One-dot tick width |
+| --- | --- | --- | --- |
+| 360 × 180 (default) | 1560 × 128 | 1417 dots (99.977 mm) | 0.071 mm |
+| 180 × 180 | 780 × 128 | 709 dots (100.048 mm) | 0.141 mm |
 
-High-resolution mode is experimental. The media and advanced mode bytes follow the [related E560BT implementation](https://github.com/vowstar/ptouch-rs/blob/main/crates/ptouch-core/src/protocol.rs). The earlier standard-resolution test verified basic raster framing. A physical span near 200 mm would indicate that the printer ignored the request. An idle reply alone cannot confirm delivery or scale.
+The first physical 360 dpi ruler appeared to scale. One-dot lines had visible but uneven gaps, two-dot lines looked nearly even, and three-dot lines looked even. No precise measurement was recorded. The 25 rows of each digital patch have uniform strokes and gaps. Use **Patches** for enlarged crops or **1:1 dots** for one display pixel per raster dot. **Save PNG** exports a lossless image at the selected resolution decoded from the print payload. At 360 dpi printed dots are twice as tall as they are wide, so the raw square-pixel image looks stretched horizontally. **Fit** shows the tape proportions but can introduce aliasing.
+
+High-resolution mode is experimental. The media and advanced mode bytes follow the [related E560BT implementation](https://github.com/vowstar/ptouch-rs/blob/main/crates/ptouch-core/src/protocol.rs). Standard mode uses the framing of the successful ABC test label. In high-resolution mode a physical span near 200 mm would indicate that the printer ignored the request. An idle reply alone cannot confirm delivery or scale.
 
 ### Development
 

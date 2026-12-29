@@ -1,10 +1,14 @@
 // Dot centers are measured from a common origin, never from the previous tick.
 export const height = 128
-export const feedDpi = 360
-export const dots = mm => Math.round(mm * feedDpi / 25.4)
-export const origin = dots(5)
-export const width = 2 * origin + dots(100) + 1
-export const span = dots(100) * 25.4 / feedDpi
+export function geometry(dpi) {
+  if (dpi !== 180 && dpi !== 360) throw Error('Unsupported horizontal DPI')
+  const dots = mm => Math.round(mm * dpi / 25.4)
+  const origin = dots(5)
+  const width = 2 * origin + dots(100) + 1
+  return {dpi,dots,origin,width,span:dots(100)*25.4/dpi,
+    png:dpi===360 ? 'ruler.png' : 'ruler-180.png',
+    headerSize:dpi===360 ? 130 : 126}
+}
 
 const digits = [
   [14,17,19,21,25,17,14], [4,12,4,4,4,4,14], [14,17,1,2,4,8,31],
@@ -13,7 +17,8 @@ const digits = [
   [14,17,17,15,1,1,14]
 ]
 
-export function ruler() {
+export function ruler({dpi,width,origin,dots}) {
+  const unit = 3*dpi/180
   const pixels = new Uint8Array(width * height)
   function block(x, y, w, h) {
     for (let row = y; row < y+h; row++)
@@ -26,13 +31,13 @@ export function ruler() {
     block(x, 1, 1, length)
     if (!major) continue
     const label = String(i/20)
-    let left = x - (label.length * 42 - 12) / 2
+    let left = x - Math.round((label.length*7-2)*unit/2)
     for (const digit of label) {
       digits[digit].forEach((row,y) => {
         for (let col=0; col<5; col++)
-          if (row & (16 >> col)) block(left + col*6, 55 + y*3, 6, 3)
+          if (row & (16 >> col)) block(left + col*unit, 55 + y*3, unit, 3)
       })
-      left += 42
+      left += 7*unit
     }
   }
   // Three 16 mm line-pair patches, increasing stroke and gap from 1 to 3 dots.
@@ -45,15 +50,15 @@ export function ruler() {
   return pixels
 }
 
-export function encode(pixels) {
+export function encode(pixels,{width,dpi,headerSize}) {
   if (pixels.length !== width*height) throw Error('Unexpected raster dimensions')
-  const job = new Uint8Array(131 + 19*width)
-  // Invalidate, initialize, raster mode, laminated high-resolution media,
-  // 24 mm, little-endian column count, final page, high resolution + final cut.
-  job.set([27,64, 27,105,97,1, 27,105,122,6,9,24,0],100)
+  const job = new Uint8Array(headerSize + 1 + 19*width)
+  // Standard mode matches the tested bluetooth.py job including initialization.
+  const high = dpi === 360
+  job.set([27,64, 27,105,97,1, 27,105,122, ...(high ? [6,9] : [0,0]),24,0],100)
   new DataView(job.buffer).setUint32(113,width,true)
-  job.set([2,0, 27,105,75,0x48, 27,105,100,1,0, 77,0],117)
-  let offset=130
+  job.set([2,0, ...(high ? [27,105,75,0x48] : []), 27,105,100,1,0, 77,0],117)
+  let offset=headerSize
   for (let x=0; x<width; x++) {
     job.set([71,16,0],offset)
     offset+=3
@@ -67,13 +72,13 @@ export function encode(pixels) {
 
 // Read the column-oriented print stream back into square, row-major samples.
 // This intentionally uses the final payload, including its bit and byte order.
-export function decode(job) {
-  if (job.length !== 131 + 19*width || job.at(-1) !== 26 ||
+export function decode(job,{width,headerSize}) {
+  if (job.length !== headerSize + 1 + 19*width || job.at(-1) !== 26 ||
       new DataView(job.buffer,job.byteOffset).getUint32(113,true) !== width)
     throw Error('Invalid ruler job')
   const pixels = new Uint8Array(width * height)
   for (let x=0; x<width; x++) {
-    const start = 130 + 19*x
+    const start = headerSize + 19*x
     if (job[start] !== 71 || job[start+1] !== 16 || job[start+2] !== 0)
       throw Error('Invalid raster column ' + x)
     for (let y=0; y<height; y++)

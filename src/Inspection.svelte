@@ -1,8 +1,9 @@
 <script>
-  import { width, height, origin, dots } from './ruler.js'
+  import { height } from './ruler.js'
   import { devicePixelRatio } from 'svelte/reactivity/window'
 
-  let { view, record, busy, pixels } = $props()
+  let { view, record, busy, pixels, layout } = $props()
+  let {width,origin,dots,dpi,png} = $derived(layout)
   const ratio = $derived(devicePixelRatio.current || 1)
   const modes = [['fit','Fit'],['dots','1:1 dots'],['patches','Patches']]
   // Integer magnification in physical screen pixels. At 360 x 180 dpi,
@@ -25,28 +26,30 @@
       <button aria-pressed={view===id} disabled={busy} onclick={()=>record('view',id)}>{title}</button>
     {/each}
   </div>
-  <a href="./ruler.png" download="ruler-1560x128.png" onclick={()=>record?.('download')}>Save PNG</a>
+  <a href={'./'+png} download={'ruler-'+dpi+'dpi.png'} onclick={()=>record?.('download')}>Save PNG</a>
 </div>
 {#if view==='dots'}
   <div class="raw">
     <div class="scroll" role="region" aria-label="Full raster">
       <div class="bounds" style:width={width/ratio+'px'} style:height={height/ratio+'px'}>
-        <img src="./ruler.png" alt="Decoded ruler raster" {width} {height} style:transform={'scale('+1/ratio+')'} />
+        <img src={'./'+png} alt="Decoded ruler raster" {width} {height} style:transform={'scale('+1/ratio+')'} />
       </div>
     </div>
-    <small>1,560 × 128 dots · One screen pixel per dot. Square pixels make the ruler look twice as wide as the print.</small>
+    <small>{width===1560?"1,560":"780"} × 128 dots · One screen pixel per dot. {#if dpi===360}Square pixels make the ruler look twice as wide as the print.{/if}</small>
   </div>
 {:else if view==='patches'}
   <div class="patches">
+    {#key dpi}
     {#each [1,2,3] as n}
       <div>
         <b>{n} dot{n===1?'':'s'}</b>
-        <small>{(25.4*n/360).toFixed(3)} mm per line or gap</small>
+        <small>{(25.4*n/dpi).toFixed(3)} mm per line or gap</small>
         <canvas {@attach canvas => sample(canvas,n)} width="48" height="25" aria-label={n+' dot pattern'}
           style:width={48*Math.max(1,Math.round(4*ratio))/ratio+'px'}
-          style:height={50*Math.max(1,Math.round(4*ratio))/ratio+'px'}></canvas>
+          style:height={25*(dpi/180)*Math.max(1,Math.round(4*ratio))/ratio+'px'}></canvas>
       </div>
     {/each}
+    {/key}
     <small>First 48 columns of each printed pattern, enlarged with the tape’s dot proportions. Compare the white gaps.</small>
   </div>
 {/if}

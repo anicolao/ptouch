@@ -1,23 +1,28 @@
 <script>
   import { onMount } from 'svelte'
   import Inspection from './Inspection.svelte'
-  import { height, width, ruler, encode, decode, span } from './ruler.js'
+  import { height, geometry, ruler, encode, decode } from './ruler.js'
   import { initial, project, historyStore } from './events.js'
   import { connect, disconnect, print } from './printer.js'
   import './style.css'
 
-  const job = encode(ruler())
-  const pixels = decode(job)
-  // Display contiguous runs as vector shapes so thin ticks survive downscaling.
-  const path = []
-  for (let x=0; x<width; x++) {
-    for(let y=0; y<height;) {
-      if(!pixels[y*width+x]) { y++; continue }
-      const top = y
-      while(y<height && pixels[y*width+x]) y++
-      path.push('M'+x+' '+top+'h1v'+(y-top)+'h-1Z')
+  let layout = $derived(geometry(state.dpi))
+  let job = $derived(encode(ruler(layout),layout))
+  let pixels = $derived(decode(job,layout))
+  let path = $derived.by(() => {
+    const {width} = layout
+    // Display contiguous runs as vector shapes so thin ticks survive downscaling.
+    const path = []
+    for (let x=0; x<width; x++) {
+      for(let y=0; y<height;) {
+        if(!pixels[y*width+x]) { y++; continue }
+        const top = y
+        while(y<height && pixels[y*width+x]) y++
+        path.push('M'+x+' '+top+'h1v'+(y-top)+'h-1Z')
+      }
     }
-  }
+    return path.join('')
+  })
   let state = $state.raw(initial)
   let ready = $derived(state.phase === 'ready')
   let busy = $derived(['loading','busy','unavailable'].includes(state.phase))
@@ -65,18 +70,25 @@
   <h1>10 cm ruler</h1>
   <p>Check the feed distance and the finest lines your printer can resolve.</p>
   <article>
-    <Inspection view={state.view} {record} {busy} {pixels}/>
+    <Inspection view={state.view} {record} {busy} {pixels} {layout}/>
     {#if state.view === 'fit'}
     <div class="stage">
       <div class="dimension"><span>100 mm</span></div>
-      <div class="tape"><svg class="ruler" role="img" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-label="Ruler from 0 to 10 centimetres with half-millimetre ticks and three resolution patterns"><path d={path.join('')} fill="#14191d"/></svg></div>
+      <div class="tape"><svg class="ruler" role="img" viewBox={`0 0 ${layout.width} ${height}`} preserveAspectRatio="none" aria-label="Ruler from 0 to 10 centimetres with half-millimetre ticks and three resolution patterns"><path d={path} fill="#14191d"/></svg></div>
     </div>
     {/if}
     <div class="specs">
       <div><small>Tape</small><b>24 mm TZe</b></div>
-      <div><small>Resolution request</small><b>180 × 360 dpi</b></div>
+      <div>
+        <label for="dpi">Horizontal DPI</label>
+        <select id="dpi" disabled={busy} value={state.dpi}
+          onchange={e => record('dpi',Number(e.currentTarget.value)).catch(unavailable)}>
+          <option value={180}>180 × 180</option>
+          <option value={360}>360 × 180</option>
+        </select>
+      </div>
       <div><small>Mark spacing</small><b>0.5 mm</b></div>
-      <div><small>Target span</small><b>{span.toFixed(3)} mm</b></div>
+      <div><small>Target span</small><b>{layout.span.toFixed(3)} mm</b></div>
     </div>
     <div class="controls">
       <div role="status"><i class={{ready}}></i>{state.message}</div>
@@ -90,7 +102,7 @@
     <div>
       <h2>Check the print</h2>
       <p>Measure between the centres of the 0 and 10 ticks. Ignore the tape ends. Use Patches to inspect the fine lines without scaling artifacts.</p>
-      <p>The three patches alternate ink and gaps of 1, 2 and 3 dots. A span near 200 mm means the printer used standard resolution.</p>
+      <p>The three patches alternate ink and gaps of 1, 2 and 3 dots. At {state.dpi} dpi, each dot is {(25.4/state.dpi).toFixed(3)} mm wide.</p>
     </div>
     <form onsubmit={e => { e.preventDefault(); record('measure',Number(state.value)).catch(unavailable) }}>
       <label for="length">Measured span</label>
@@ -99,7 +111,7 @@
       {#if state.measured !== null}
         <output>Saved {state.measured} mm · {state.measured>100?'+':''}{Number((state.measured-100).toFixed(3))} mm vs 100</output>
       {:else}
-        <small>Measurements stay in this browser.</small>
+        <small>Measurements are saved separately for each DPI.</small>
       {/if}
     </form>
   </section>

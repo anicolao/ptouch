@@ -38,5 +38,17 @@ test('Calibrate a ruler',async ({page},info)=>{
     {spec:'Measurement retained',check:async()=>expect(page.locator('output')).toHaveText('Saved 99.8 mm · -0.2 mm vs 100')},
     {spec:'No previous connection is replayed',check:async()=>expect(print).toBeDisabled()}
   ]})
+  const dpi=page.getByLabel('Horizontal DPI')
+  await dpi.selectOption('180')
+  await helper.step('standard',{description:'Compare the standard resolution ruler',verifications:[
+    {spec:'780 feed columns',check:async()=>expect(page.getByRole('img')).toHaveAttribute('viewBox','0 0 780 128')},
+    {spec:'Correct nominal length',check:async()=>expect(page.getByText('100.048 mm')).toBeVisible()},
+    {spec:'Separate measurement',check:async()=>expect(page.getByLabel('Measured span')).toHaveValue('')},
+    {spec:'Standard raster download',check:async()=>expect(page.getByText('Save PNG')).toHaveAttribute('href','./ruler-180.png')}
+  ]})
+  await page.reload()
+  await expect(dpi).toHaveValue('180')
+  await dpi.selectOption('360')
+  await expect(page.locator('output')).toContainText('99.8')
   helper.generateDocs()
 })

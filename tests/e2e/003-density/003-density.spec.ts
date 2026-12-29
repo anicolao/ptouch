@@ -1,7 +1,10 @@
 import {test,expect} from '@playwright/test'
 import {PNG} from 'pngjs'
-import {ruler,width,height} from '../../../src/ruler.js'
+import {ruler,geometry,height} from '../../../src/ruler.js'
 import {TestStepHelper} from '../helpers/test-step-helper'
+
+const layout = geometry(360)
+const {width} = layout
 
 test.use({viewport:{width:1200,height:820},deviceScaleFactor:1.5})
 test('Check HiDPI raster display', async ({page},info)=>{
@@ -22,7 +25,7 @@ test('Check HiDPI raster display', async ({page},info)=>{
       const y = Math.round(Math.round(pos!.y)*1.5)
       expect(Math.round(pos!.width*1.5)).toBe(width)
       expect(Math.round(pos!.height*1.5)).toBe(height)
-      const pixels=ruler()
+      const pixels=ruler(layout)
       for(let row=0;row<height;row++){
         const start=(y+row)*screen.width+x
         const actual=screen.data.subarray(start*4,(start+1320)*4)
