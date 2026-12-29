@@ -1,9 +1,16 @@
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { PNG } from 'pngjs'
 import { decode, encode, height, ruler, geometry } from './src/ruler.js'
 
 import { gothic } from './gothic.js'
+
+const pkg=JSON.parse(readFileSync('package.json','utf8'))
+const notices=Object.keys({...pkg.dependencies,...pkg.devDependencies})
+  .filter(name=>name.startsWith('@fontsource') || name==='pt-mono')
+  .map(name=>name+'\n'+readFileSync('node_modules/'+name+'/LICENSE','utf8'))
+  .join('\n\n')
 
 const jobs = {}
 const layouts = []
@@ -36,6 +43,7 @@ export default defineConfig({
       })
     },
     generateBundle() {
+      this.emitFile({type:'asset',fileName:'font-licenses.txt',source:notices})
       for (const layout of layouts) this.emitFile({type:'asset',fileName:layout.png,source:rasterPng(layout)})
     }
   }]

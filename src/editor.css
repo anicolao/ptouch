@@ -99,3 +99,6 @@ i.ready{background:#09845c}
   .quality .segments{flex:1}
   .note{order:3}
 }
+.browse{font-size:13px;padding:2px 0;color:var(--orange)}
+.row label{min-width:0}
+.select select{padding-right:30px;text-overflow:ellipsis}
