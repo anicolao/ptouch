@@ -1,7 +1,8 @@
 <script>
   import {onMount} from 'svelte'
-  import {Printer, Bluetooth, Undo2, Redo2, Type, QrCode, Download, Contrast, Plus,
+  import {Printer, Bluetooth, Usb, Undo2, Redo2, Type, QrCode, Download, Contrast, Plus,
     TextAlignStart,TextAlignCenter,TextAlignEnd, Ruler, ZoomIn, ZoomOut, ChevronDown, TriangleAlert} from '@lucide/svelte'
+  import Connection from './Connection.svelte'
   import FontGallery from './FontGallery.svelte'
   import {loadFonts,names} from './fonts.js'
   import {compose} from './label.js'
@@ -50,7 +51,9 @@
     try {
       await record(type)
       if(type==='connect'){
-        await connect()
+        await connect(state.transport,()=>{
+          if(ready && !locked) device('disconnect')
+        })
         await record('connected')
       } else {
         if(type==='print') await print(job,record)
@@ -192,9 +195,13 @@
             {/each}
           </div>
         </div>
+        <div class="bar transport">
+          <span>Connection</span>
+          <Connection {state} disabled={busy||ready} select={id=>act('transport',id)}/>
+        </div>
         <div role="status"><i class={{ready}}></i>{state.message}</div>
         <div class="devices">
-          <button class="outline" disabled={busy} onclick={()=>device(ready?'disconnect':'connect')}><Bluetooth/>{ready?'Disconnect':'Connect'}</button>
+          <button class="outline" disabled={busy} onclick={()=>device(ready?'disconnect':'connect')}>{#if state.transport==='usb'}<Usb/>{:else}<Bluetooth/>{/if}{ready?'Disconnect':'Connect'}</button>
           <button class="print" disabled={!ready||!result.job} onclick={()=>device('print')}><Printer/>Print label</button>
         </div>
       </div>

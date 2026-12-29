@@ -1,14 +1,35 @@
+import {openUsb} from './usb.js'
+
+const d610={name:'PT-D610BT',vendorId:0x04f9,productId:0x20e1}
+const ql700={name:'QL-700',vendorId:0x04f9,productId:0x2042}
+const statusCommand=Uint8Array.of(0x1b,0x69,0x53)
+let usb,removeListener
+
+// QL-700 Raster Command Reference, status and USB specifications. Never send a
+// 128-dot P-touch raster or cutter settings to a DK roll printer.
+export async function probeQL(){
+  const channel=await openUsb(ql700)
+  try {
+    await channel.write(statusCommand)
+    const s=await channel.read(32)
+    if(![0x80,0x20,0x42,0x34,0x35].every((v,i)=>s[i]===v))
+      throw Error('Unexpected QL-700 reply.')
+    if(s[8] || s[9] || s[18] || s[19]) throw Error('QL-700 connected but busy or reporting an error. Check the roll.')
+    return {width:s[10],media:s[11],length:s[17]}
+  } finally { await channel.close() }
+}
+
 const spp = '00001101-0000-1000-8000-00805f9b34fb'
 let port, activeFrame
 
 async function write(bytes) {
+  if(usb) return usb.write(bytes)
   const writer = port.writable.getWriter()
   try { await writer.write(bytes) }
   finally { writer.releaseLock() }
 }
 
-async function checkPrinter() {
-  await write(Uint8Array.of(0x1b, 0x69, 0x53))
+async function serialStatus() {
   const reader = port.readable.getReader()
   const timer = setTimeout(() => reader.cancel().catch(() => {}), 7000)
   try {
@@ -18,14 +39,20 @@ async function checkPrinter() {
       if (done) throw Error('No status reply. Check printer power and Bluetooth.')
       s.push(...value)
     }
-    if (![0x80, 0x20, 0x42, 0x30, 0x7c].every((v,i) => v === s[i]))
-      throw Error('Unexpected reply. Select the PT-D610BT.')
-    if (s[8] || s[9] || s[18] || s[19]) throw Error('Printer busy or reporting an error. Check its display.')
-    if (s[10] !== 24 || s[11] !== 1) throw Error('Load 24 mm laminated tape and reconnect.')
+    return s
   } finally {
     clearTimeout(timer)
     reader.releaseLock()
   }
+}
+
+async function checkPrinter() {
+  await write(statusCommand)
+  const s=usb ? await usb.read(32) : await serialStatus()
+  if (![0x80, 0x20, 0x42, 0x30, 0x7c].every((v,i) => v === s[i]))
+    throw Error('Unexpected reply. Select the PT-D610BT.')
+  if (s[8] || s[9] || s[18] || s[19]) throw Error('Printer busy or reporting an error. Check its display.')
+  if (s[10] !== 24 || s[11] !== 1) throw Error('Load 24 mm laminated tape and reconnect.')
 }
 
 // On macOS 26 a cold open can establish Bluetooth while its SDP callback
@@ -93,6 +120,11 @@ async function openPrinter(selected) {
 }
 
 export async function disconnect() {
+  removeListener?.()
+  removeListener=undefined
+  const session=usb
+  usb=undefined
+  if(session) await session.close()
   const old = port
   port = undefined
   if (old) await old.close().catch(() => {})
@@ -100,7 +132,24 @@ export async function disconnect() {
   activeFrame = undefined
 }
 
-export async function connect() {
+export async function connect(transport='bluetooth',onUnplug) {
+  if(transport==='usb'){
+    usb=await openUsb(d610)
+    try {
+      await checkPrinter()
+      if(onUnplug){
+        const unplug=event=>{
+          if(event.device===usb?.device) onUnplug()
+        }
+        navigator.usb.addEventListener('disconnect',unplug)
+        removeListener=()=>navigator.usb.removeEventListener('disconnect',unplug)
+      }
+    } catch(error) {
+      await disconnect()
+      throw error
+    }
+    return
+  }
   if (!navigator.serial) throw Error('Use desktop Chrome over HTTPS or localhost.')
   const known = (await navigator.serial.getPorts()).filter(p => p.getInfo().bluetoothServiceClassId === spp)
   const selected = known.length === 1 ? known[0] : await navigator.serial.requestPort({
@@ -113,10 +162,13 @@ export async function connect() {
 export async function print(job, record) {
   await checkPrinter()
   await record('sending', job.length)
-  // Pace RFCOMM writes, then keep the channel open through feed and cut.
-  for (let offset=0; offset<job.length; offset+=512) {
-    await write(job.subarray(offset,offset+512))
-    await new Promise(resolve => setTimeout(resolve,80))
+  // Bulk OUT accepts the whole label. Only RFCOMM needs paced chunks.
+  if(usb) await usb.write(job)
+  else {
+    for (let offset=0; offset<job.length; offset+=512) {
+      await write(job.subarray(offset,offset+512))
+      await new Promise(resolve => setTimeout(resolve,80))
+    }
   }
   await record('sent')
   await new Promise(resolve => setTimeout(resolve,7000))

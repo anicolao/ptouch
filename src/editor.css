@@ -102,3 +102,6 @@ i.ready{background:#09845c}
 .browse{font-size:13px;padding:2px 0;color:var(--orange)}
 .row label{min-width:0}
 .select select{padding-right:30px;text-overflow:ellipsis}
+
+.transport{font-weight:580;flex-wrap:wrap;margin-bottom:17px}
+@media(max-width:430px){.transport>span{font-size:13px}.transport .connection{flex:1}}

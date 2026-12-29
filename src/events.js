@@ -1,13 +1,17 @@
 import { openDB } from 'idb'
 
-export const initial = Object.freeze({sample:'ruler', view:'fit', dpi:360, readings:{}, phase:'loading', message:'Opening local history…', value:'', measured:null})
+export const initial = Object.freeze({transport:'bluetooth', sample:'ruler', view:'fit', dpi:360, readings:{}, phase:'loading', message:'Opening local history…', value:'', measured:null})
 
 export function project(state, {type, data}) {
   const update = (phase,message) => ({...state,phase,message})
   switch(type) {
     case 'unavailable': return update('unavailable','Local history unavailable. Enable site storage and reload.')
-    case 'opened': return update('offline','Printer disconnected')
-    case 'connect': return update('busy','Connecting over Bluetooth…')
+    case 'opened': return {...update('offline','Printer disconnected'),probe:null}
+    case 'transport': return {...update('offline','Printer disconnected'),transport:data}
+    case 'probe': return {...state,phase:'busy',probe:'Reading QL-700 status…'}
+    case 'probed': return {...state,phase:'offline',probe:'QL-700 · '+data.width+' mm wide'+(data.length?' × '+data.length+' mm long':'')+' · USB disconnected'}
+    case 'probeFailed': return {...state,phase:'offline',probe:data}
+    case 'connect': return update('busy',state.transport==='usb'?'Connecting over USB…':'Connecting over Bluetooth…')
     case 'connected': return update('ready','Ready · 24 mm laminated tape')
     case 'disconnect': return update('busy','Disconnecting…')
     case 'disconnected': return update('offline','Printer disconnected')
