@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PT-D610BT · Test label</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#f4f5f2;color:#192522;font:16px/1.5 system-ui,sans-serif}
+main {max-width:616px;margin:clamp(36px,12vh,140px) auto;padding:0 20px}
+header,footer,nav {display:flex;align-items:center;justify-content:space-between;gap:12px}
+header {font-size:15px;font-weight:650}
+span {font-size:13px;color:#54615e;font-weight:500}
+h1 {font-size:clamp(32px,6vw,44px);letter-spacing:-.045em;margin:28px 0 16px}
+figure {margin:0;border:1px solid #d5dbd7;background:white;border-radius:18px;overflow:hidden}
+section {padding:42px 8%;background:radial-gradient(#bccdc7 .8px,transparent 1px) 0 0/14px 14px,#e4ebe7}
+img {display:block;width:100%;padding:5% 6%;background:white;box-shadow:0 3px 9px #20382a20;border-radius:2px}
+footer {padding:15px 20px;font-size:14px}
+nav {margin:22px 0 12px}
+button {background:white;border:1px solid #becac6;border-radius:10px;padding:14px 8px;font:600 16px system-ui;cursor:pointer;flex:1;color:inherit}
+button:last-child {flex:1.5;background:#006550;color:white;border-color:transparent}
+button:disabled {cursor:default;background:#dfe4e0;color:#66736d}
+button:hover:enabled {filter:brightness(.93)}
+p {color:#43564f;font-size:15px}
+</style>
+<main>
+<header>Brother PT-D610BT <span>Bluetooth · Web Serial</span></header>
+<h1>Test label</h1>
+<figure>
+<section><img src="test-label.png" alt="ABC 123 with a right arrow"></section>
+<footer>24 mm laminated tape <span>1 label · Auto cut</span></footer>
+</figure>
+<nav><button id="connect" disabled>Connect</button><button id="print" disabled>Print test label</button></nav>
+<p role="status">Loading test label…</p>
+</main>
+<script type="module" src="app.js"></script>
+</html>

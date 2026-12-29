@@ -1,0 +1,63 @@
+# PT-D610BT on nix-darwin
+
+Connect one powered PT-D610BT by USB. From this directory, run the status check first.
+
+```sh
+nix run .
+```
+
+The default command consumes no tape. To send **one** copy of [the test label](test-label.png) with normal final feed and cut, load 24 mm tape and run the following once.
+
+```sh
+nix run . -- print
+```
+
+![Test label with ABC 123 and a right arrow](test-label.png)
+
+The fixture is a 415 × 128 pixel, 1-bit indexed PNG. At 180 dpi the image spans about 59 mm along the tape. Physical feed margins can add length. Check that the arrow points right and the text is centered across the tape. A successful command reports submission. Check the output before retrying.
+
+## Baseline on Apple Silicon
+
+USB discovery and status reads worked as a regular user. The printer reported 24 mm laminated tape, white with black lettering, 128 printable dots, and error code `0x0000` before and after submission. One label printed upright without clipping and cut automatically.
+
+The flake pins the local nix-darwin system's nixpkgs revision. It builds `ptouch-print` 1.7-unstable-2026-01-23 with GNU argp, restricts USB selection to the PT-D610BT, and makes raster submission failures return a nonzero exit code. No system configuration changes are needed.
+
+Use `nix run .#driver -- --help` for the underlying CLI. The driver accepts arbitrary print commands, bypassing the fixture checks. See [MVP_PLAN.md](MVP_PLAN.md) for the web app plan.
+
+## Bluetooth
+
+The same test label printed upright and cut correctly on the PT-D610BT over Bluetooth Classic. These commands have no USB fallback.
+
+```sh
+nix run .#pair                 # Discover and initiate pairing once
+nix run .#bluetooth            # Read status without printing
+nix run .#bluetooth -- print   # Send one test label on 24 mm laminated tape
+```
+
+Enable Bluetooth on the printer. Compare the codes and confirm promptly on the printer and in the terminal when prompted. Allow any macOS Bluetooth prompts. If pairing times out, check the pairing state again before repeating. On this Mac the pairing CLI reported an error, then opening the Bluetooth serial port triggered macOS pairing and the device appeared in the paired list. Once paired, the status and print commands worked without further confirmation.
+
+The flake runs [the PNG encoder](bluetooth.py) at build time. The [macOS helper](bluetooth.m) looks up the paired printer's Serial Port Profile and uses IOBluetooth RFCOMM directly. The ordinary serial device timed out on this Mac. A successful send does not guarantee physical completion. We saw no automatic completion report within 30 seconds even though the label printed. The helper now listens for six seconds after sending and reports unconfirmed delivery if the printer stays silent. Never retry without checking the printer.
+
+## Static browser test
+
+Run `nix run .#static` and open [the standalone page](http://127.0.0.1:8611/) in desktop Chrome. The server serves files only. Pair the printer with the computer once, click **Connect**, and choose the D610BT if prompted. Expect **Ready** with the loaded tape width. The test label requires 24 mm laminated tape.
+
+For a static HTTPS host such as GitHub Pages, build with `nix build .#site` and serve the contents of `result/` together. Paths are relative. Each origin needs its own printer grant.
+
+When a paired device is disconnected and exactly one Bluetooth serial port is authorized, a temporary same-origin iframe starts opening it. Chrome can signal a Bluetooth connection before that open completes. The main page then opens its own handle. The first successful handle reads printer status. The page closes any late success and never duplicates print writes. With multiple authorized SPP ports, the page avoids guessing which one is the printer and uses a single open.
+
+[Run the diagnostic](http://127.0.0.1:8611/probe.html) to see the timing on an idle printer. The diagnostic uses status queries only. A same-object InvalidStateError and a ten-second timeout on the first open are expected on affected Macs. Look for a valid D610BT reply on the second handle. This is an experimental workaround for a browser-specific issue.
+
+## Helper-assisted fallback
+
+Run `nix run .#web` and open [the test page](http://127.0.0.1:8610/) in desktop Chrome. The page sends the same raster bytes as the native Bluetooth test directly through [Web Serial](https://developer.chrome.com/blog/serial-over-bluetooth).
+
+1. Pair the printer once. Keep other printer apps disconnected. Click **Connect**.
+2. Choose the PT-D610BT in Chrome. The page reuses the permission on reload if there is only one granted Bluetooth serial port.
+3. With 24 mm laminated tape loaded, click **Print test label** once. Keep the tab open until the status check finishes. Verify the cut label before any further attempt.
+
+On macOS 26, a [Chromium Bluetooth discovery issue](https://issuetracker.google.com/issues/569041183) can cause a ten-second timeout. The local page calls `POST /prepare` before opening Web Serial. The helper reads status, releases the channel, and waits 350 ms for macOS to finish closing it. If opening the native channel fails, the helper can disconnect the paired D610BT and retry up to twice. This can interrupt another app using that printer. The endpoint accepts only same-origin requests with the custom header and has no print operation. Chrome reads status again and handles all print bytes.
+
+Use [direct mode](http://127.0.0.1:8610/?direct) to skip the helper for comparison. Build just the static files with `nix build .#site`. Keep the preview and binary together when hosting them.
+
+Run `node tests/web.mjs` for simulated port checks. These tests exercise fragmented replies, a tape change between connection and printing, and the bytes sent for one label. They do not verify hardware delivery.

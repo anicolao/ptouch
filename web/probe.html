@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PT-D610BT · Browser connection test</title>
+<style>
+body {font:16px/1.55 system-ui;color:#192522;background:#f4f5f2;max-width:740px;margin:8vh auto;padding:0 20px}
+h1 {letter-spacing:-.04em;line-height:1.1}
+button {background:#006550;color:white;border:none;border-radius:9px;padding:14px 20px;font:600 16px system-ui;cursor:pointer}
+button:disabled {opacity:.55}
+pre {background:white;border:1px solid #d5dbd7;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:12px;font:14px/1.6 monospace}
+a {color:#006550}
+</style>
+<main>
+<a href="./">← Test label</a>
+<h1>Browser connection test</h1>
+<p>PT-D610BT · Web Serial only · No printing</p>
+<p>Start with a paired, disconnected printer. When Bluetooth connects, try opening the port again while the first request is pending.</p>
+<button disabled>Run status test</button>
+<pre role="log">Checking browser support…</pre>
+</main>
+<script type="module" src="probe.js"></script>
+</html>
